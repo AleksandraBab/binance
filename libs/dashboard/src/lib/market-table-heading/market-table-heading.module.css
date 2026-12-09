@@ -1,0 +1,13 @@
+.heading {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 14px 20px;
+  color: var(--color-text-dim);
+  font-size: var(--font-size-label);
+  font-variant-numeric: tabular-nums;
+}
+.alignRight {
+  text-align: right;
+}

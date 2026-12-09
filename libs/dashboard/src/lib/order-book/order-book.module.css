@@ -1,0 +1,16 @@
+.orderBook {
+  min-height: 420px;
+}
+.body {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 24px 16px;
+}
+
+@media (max-width: 720px) {
+  .orderBook {
+    min-height: 360px;
+  }
+}

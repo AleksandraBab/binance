@@ -1,0 +1,9 @@
+{
+  "name": "ui-showcase",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/ui-showcase/src",
+  "projectType": "application",
+  "tags": ["type:app"],
+  "// targets": "to see all targets run: nx show project ui-showcase --web",
+  "targets": {}
+}

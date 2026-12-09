@@ -1,0 +1,35 @@
+.crypto-theme {
+  --color-background: #0a1118;
+  --color-surface: #111a23;
+  --color-border: #263441;
+  --color-border-muted: #364553;
+  --color-text-primary: #eef4f7;
+  --color-text-secondary: #92a4b2;
+  --color-text-muted: #bac8d1;
+  --color-success: #4adea4;
+  --color-warning: #f7c968;
+  --color-error: #f58b8b;
+  --color-surface-raised: #16222d;
+  --color-surface-hover: #1c2a36;
+  --color-accent-soft: #16392f;
+  --color-grid: #1b2a34;
+  --color-text-dim: #718693;
+
+  --font-size-eyebrow: 11.2px;
+  --font-size-badge: 12px;
+  --font-size-small: 14.4px;
+  --font-size-base: 16px;
+  --font-size-page-title: 48px;
+  --font-size-xs: 10px;
+  --font-size-label: 11px;
+  --font-size-body: 13px;
+  --font-size-section: 15px;
+  --font-size-metric: 20px;
+  --font-size-brand: 18px;
+}
+
+@media (max-width: 720px) {
+  .crypto-theme {
+    --font-size-page-title: 32px;
+  }
+}

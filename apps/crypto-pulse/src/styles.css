@@ -1,0 +1,12 @@
+.page {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-text-primary);
+  background: var(--color-background);
+  font-size: var(--font-size-base);
+  font-synthesis: none;
+}
+
+.page-body {
+  margin: 0;
+  min-width: 320px;
+}

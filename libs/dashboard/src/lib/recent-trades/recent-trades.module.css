@@ -1,0 +1,17 @@
+.trades {
+  grid-column: 1 / -1;
+}
+.body {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  padding: 24px 16px;
+  min-height: 150px;
+}
+
+@media (max-width: 720px) {
+  .trades {
+    grid-column: auto;
+  }
+}

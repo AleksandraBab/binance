@@ -1,0 +1,5 @@
+.emptyState { max-width: 260px; padding: 20px; text-align: center; }
+.emptyIcon { box-sizing: border-box; display: grid; place-items: center; margin: 0 auto 15px; width: 42px; height: 42px; border: 1px solid var(--color-border-muted); border-radius: 12px; background: var(--color-surface-raised); color: var(--color-text-dim); }
+.emptySvg { width: 22px; height: 22px; }
+.emptyTitle { font-size: var(--font-size-body); font-weight: 700; color: var(--color-text-muted); }
+.emptyDescription { font-size: var(--font-size-badge); color: var(--color-text-dim); line-height: 1.6; margin: 7px 0 0; }
