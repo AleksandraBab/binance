@@ -1,9 +1,11 @@
+import type { ComponentProps } from 'react';
 import type { ConnectionStatus } from '@crypto-workspace/shared-types';
 import styles from './status-badge.module.css';
 
-interface StatusBadgeProps {
+type StatusBadgeProps = ComponentProps<'span'> & {
   status: ConnectionStatus;
-}
+  label?: string;
+};
 
 const statusLabels: Record<ConnectionStatus, string> = {
   idle: 'Not connected',
@@ -13,11 +15,25 @@ const statusLabels: Record<ConnectionStatus, string> = {
   error: 'Connection error',
 };
 
-export function StatusBadge({ status }: StatusBadgeProps) {
+export function StatusBadge({
+  status,
+  label,
+  className,
+  ref,
+  role = 'status',
+  'aria-live': ariaLive = 'polite',
+  ...props
+}: StatusBadgeProps) {
   return (
-    <span className={`${styles.badge} ${styles[status]}`}>
+    <span
+      {...props}
+      ref={ref}
+      role={role}
+      aria-live={ariaLive}
+      className={`${styles.badge} ${styles[status] ?? ''} ${className ?? ''}`}
+    >
       <span className={styles.dot} aria-hidden="true" />
-      {statusLabels[status]}
+      {label ?? statusLabels[status]}
     </span>
   );
 }

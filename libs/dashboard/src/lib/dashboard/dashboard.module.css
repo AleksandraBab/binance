@@ -64,11 +64,32 @@
   font-size: var(--font-size-xs);
   font-weight: 700;
 }
+.retryButton {
+  margin-left: auto;
+  padding: 7px 12px;
+  border: 1px solid var(--color-border-muted);
+  border-radius: 6px;
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-body);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.retryButton:hover {
+  background: var(--color-surface-hover);
+}
+.retryButton:focus-visible {
+  outline: 2px solid var(--color-success);
+  outline-offset: 2px;
+}
 .dashboardGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   gap: 16px;
   margin-top: 16px;
+}
+.fullWidth {
+  grid-column: 1 / -1;
 }
 .footer {
   display: flex;
@@ -99,6 +120,9 @@
   }
   .dashboardGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .notice {
+    flex-wrap: wrap;
   }
   .footer {
     flex-direction: column;

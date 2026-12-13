@@ -10,6 +10,7 @@
   font-size: var(--font-size-xs);
   letter-spacing: 1px;
   font-weight: 700;
+  cursor: pointer;
 }
 
 .control {
@@ -33,6 +34,11 @@
   font-weight: 700;
   text-align: left;
   cursor: pointer;
+}
+
+.trigger:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 .trigger:focus-visible {

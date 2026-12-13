@@ -1,13 +1,14 @@
 ---
 name: binance-market-data
-description: "Use when implementing or changing Binance market data, WebSocket connections, reconnection, order book synchronization, trades, or high-frequency update batching in Crypto Pulse."
+description: 'Use when implementing or changing Binance market data, WebSocket connections, reconnection, order book synchronization, trades, or high-frequency update batching in Crypto Pulse.'
 ---
 
 # Binance market data workflow
 
 Use this workflow for changes to the exchange integration or how market data
-reaches the dashboard. The integration does not exist yet; inspect the current
-implementation before assuming any behavior is already present.
+reaches the dashboard. The connection, batched trade feed, and snapshot-based
+depth synchronization, ticker, and chart data exist.
+Inspect the current code before assuming any behavior is already present.
 
 1. Identify the requested market, stream, and data contract. Check the current
    [official Binance Spot stream documentation](https://github.com/binance/binance-spot-api-docs/blob/master/web-socket-streams.md)

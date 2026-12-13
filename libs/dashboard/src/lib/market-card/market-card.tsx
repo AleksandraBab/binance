@@ -8,6 +8,7 @@ interface MarketCardProps {
   kicker: string;
   meta: ReactNode;
   footer: string;
+  footerStatus?: string;
   className?: string;
   children: ReactNode;
 }
@@ -18,6 +19,7 @@ export function MarketCard({
   kicker,
   meta,
   footer,
+  footerStatus = 'AWAITING DATA',
   className,
   children,
 }: MarketCardProps) {
@@ -38,7 +40,7 @@ export function MarketCard({
       {children}
       <div className={styles.footer}>
         <span>{footer}</span>
-        <span>AWAITING DATA</span>
+        <span>{footerStatus}</span>
       </div>
     </Card>
   );

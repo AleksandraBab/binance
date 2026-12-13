@@ -1,7 +1,12 @@
 import { StatusBadge } from '@crypto-workspace/ui';
+import type { ConnectionStatus } from '@crypto-workspace/shared-types';
 import styles from './dashboard-header.module.css';
 
-export function DashboardHeader() {
+interface DashboardHeaderProps {
+  status: ConnectionStatus;
+}
+
+export function DashboardHeader({ status }: DashboardHeaderProps) {
   return (
     <header className={styles.topbar}>
       <div className={styles.brand}>
@@ -16,8 +21,8 @@ export function DashboardHeader() {
         </div>
       </div>
       <div className={styles.headerRight}>
-        <span className={styles.networkLabel}>BINANCE SPOT</span>
-        <StatusBadge status="idle" />
+        <span className={styles.networkLabel}>BINANCE SPOT · TRADES</span>
+        <StatusBadge status={status} />
       </div>
     </header>
   );

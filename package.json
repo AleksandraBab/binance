@@ -8,6 +8,8 @@
     "node": "^22.13.0 || >=24.0.0"
   },
   "dependencies": {
+    "@tanstack/react-virtual": "^3.14.34",
+    "highcharts": "^12.4.0",
     "react": "19.0.0",
     "react-dom": "19.0.0"
   },

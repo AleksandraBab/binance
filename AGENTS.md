@@ -1,7 +1,8 @@
 # Project instructions
 
-Crypto Pulse is an Nx monorepo for a real-time crypto dashboard. The project is
-currently a skeleton; it does not yet connect to an exchange. See
+Crypto Pulse is an Nx monorepo for a real-time crypto dashboard. A Binance Spot
+WebSocket connection, live trade feed, synchronized order book, candlestick
+chart, and market summary exist. See
 [README.md](README.md) for the workspace structure and commands.
 
 ## Conventions
