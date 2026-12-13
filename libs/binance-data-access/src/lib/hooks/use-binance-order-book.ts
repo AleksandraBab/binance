@@ -4,8 +4,8 @@ import type {
   ConnectionStatus,
   OrderBook,
 } from '@crypto-workspace/shared-types';
-import { parseDepthUpdate } from './parse-depth-update';
-import { createUpdateWatchdog } from './update-watchdog';
+import { parseDepthUpdate } from '../parsers/parse-depth-update';
+import { createUpdateWatchdog } from '../utils/update-watchdog';
 
 interface DepthSnapshot {
   lastUpdateId: number;
@@ -195,10 +195,11 @@ export function useBinanceOrderBook(
           return;
         }
         const snapshotId = snapshot.lastUpdateId;
-        const updates = buffered.filter(
+        buffered = buffered.filter(
           (update) => update.finalUpdateId > snapshotId
         );
-        if (updates.length === 0) return;
+        if (buffered.length === 0) return;
+        const updates = buffered;
         updateId = snapshot.lastUpdateId;
         for (const [price, quantity] of snapshot.bids)
           bids.set(price, quantity);
@@ -261,6 +262,15 @@ export function useBinanceOrderBook(
           if (typeof event.data !== 'string')
             throw new Error('Invalid order book message.');
           const value: unknown = JSON.parse(event.data);
+          if (
+            typeof value === 'object' &&
+            value !== null &&
+            'e' in value &&
+            value.e === 'serverShutdown'
+          ) {
+            fail('Binance is restarting the order book stream.');
+            return;
+          }
           const update = parseDepthUpdate(value, symbol);
           if (!update)
             throw new Error('Invalid order book update; resynchronizing.');
@@ -306,6 +316,10 @@ export function useBinanceOrderBook(
   }, [pair, retry, key]);
 
   return state.key === key
-    ? state
+    ? {
+        status: state.status,
+        orderBook: state.orderBook,
+        error: state.error,
+      }
     : { status: 'connecting', orderBook: null, error: null };
 }

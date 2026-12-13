@@ -5,7 +5,7 @@ import type {
   ConnectionStatus,
   MarketTicker,
 } from '@crypto-workspace/shared-types';
-import { createUpdateWatchdog } from './update-watchdog';
+import { createUpdateWatchdog } from '../utils/update-watchdog';
 
 interface MarketState {
   key: string;
@@ -233,73 +233,97 @@ export function useBinanceMarket(
       };
       currentSocket.onmessage = (event: MessageEvent<unknown>) => {
         if (!active || disposed) return;
+
+        if (typeof event.data !== 'string') {
+          console.warn('Invalid market stream message; skipping update.');
+          return;
+        }
+
+        let envelope: unknown;
         try {
-          if (typeof event.data !== 'string')
-            throw new Error('Invalid market stream message.');
-          const envelope: unknown = JSON.parse(event.data);
-          if (!isRecord(envelope) || !isRecord(envelope['data']))
-            throw new Error('Invalid market stream envelope.');
-          const data = envelope['data'];
-          if (data['e'] === 'serverShutdown')
-            throw new Error('Binance is restarting the market stream.');
-          if (data['s'] !== symbol)
-            throw new Error('Unexpected market symbol.');
-          if (data['e'] === 'kline') {
-            if (
-              !isRecord(data['k']) ||
-              data['k']['i'] !== interval ||
-              data['k']['s'] !== symbol
-            )
-              throw new Error('Invalid candle update.');
-            const candle = candleFromValues([
-              data['k']['t'],
-              data['k']['o'],
-              data['k']['h'],
-              data['k']['l'],
-              data['k']['c'],
-            ]);
-            if (!candle) throw new Error('Invalid candle update.');
-            candleWatchdog.reset();
-            if (!snapshotReady) {
-              pending.set(candle.time, candle);
-              if (pending.size > LIMIT)
-                throw new Error('Candle buffer limit reached.');
-            } else {
-              setState((current) => {
-                if (current.key !== key) return current;
-                const last = current.candles[current.candles.length - 1];
-                if (last && candle.time < last.time) return current;
-                const candles =
-                  last?.time === candle.time
-                    ? [...current.candles.slice(0, -1), candle]
-                    : [...current.candles, candle].slice(-LIMIT);
-                return { ...current, candles };
-              });
-            }
-          } else if (data['e'] === '24hrTicker') {
-            const ticker = tickerFromMessage(data);
-            if (!ticker) throw new Error('Invalid market ticker.');
-            tickerWatchdog.reset();
-            tickerReady = true;
-            if (snapshotReady) clearTimeout(timeout);
-            setState((current) =>
-              current.key === key
-                ? {
-                    ...current,
-                    ticker,
-                    error: snapshotReady ? null : current.error,
-                  }
-                : current
-            );
-          } else {
-            throw new Error('Unexpected market stream event.');
+          envelope = JSON.parse(event.data);
+        } catch {
+          console.warn('Unable to parse market stream update; skipping update.');
+          return;
+        }
+
+        if (!isRecord(envelope) || !isRecord(envelope['data'])) {
+          console.warn('Invalid market stream envelope; skipping update.');
+          return;
+        }
+
+        const data = envelope['data'];
+        if (data['e'] === 'serverShutdown') {
+          fail('Binance is restarting the market stream.');
+          return;
+        }
+        if (data['s'] !== symbol) {
+          console.warn('Unexpected market symbol; skipping update.');
+          return;
+        }
+
+        if (data['e'] === 'kline') {
+          if (
+            !isRecord(data['k']) ||
+            data['k']['i'] !== interval ||
+            data['k']['s'] !== symbol
+          ) {
+            console.warn('Invalid candle update; skipping update.');
+            return;
           }
-        } catch (error) {
-          fail(
-            error instanceof Error
-              ? error.message
-              : 'Unable to process market update.'
+
+          const candle = candleFromValues([
+            data['k']['t'],
+            data['k']['o'],
+            data['k']['h'],
+            data['k']['l'],
+            data['k']['c'],
+          ]);
+          if (!candle) {
+            console.warn('Invalid candle update; skipping update.');
+            return;
+          }
+
+          candleWatchdog.reset();
+          if (!snapshotReady) {
+            if (pending.size >= LIMIT) {
+              console.warn('Candle buffer limit reached; skipping update.');
+              return;
+            }
+            pending.set(candle.time, candle);
+          } else {
+            setState((current) => {
+              if (current.key !== key) return current;
+              const last = current.candles[current.candles.length - 1];
+              if (last && candle.time < last.time) return current;
+              const candles =
+                last?.time === candle.time
+                  ? [...current.candles.slice(0, -1), candle]
+                  : [...current.candles, candle].slice(-LIMIT);
+              return { ...current, candles };
+            });
+          }
+        } else if (data['e'] === '24hrTicker') {
+          const ticker = tickerFromMessage(data);
+          if (!ticker) {
+            console.warn('Invalid market ticker; skipping update.');
+            return;
+          }
+
+          tickerWatchdog.reset();
+          tickerReady = true;
+          if (snapshotReady) clearTimeout(timeout);
+          setState((current) =>
+            current.key === key
+              ? {
+                  ...current,
+                  ticker,
+                  error: snapshotReady ? null : current.error,
+                }
+              : current
           );
+        } else {
+          console.warn('Unexpected market stream event; skipping update.');
         }
       };
       currentSocket.onerror = () => fail('Market WebSocket connection failed.');
@@ -328,11 +352,13 @@ export function useBinanceMarket(
 
   return state.key === key
     ? {
-        ...state,
         status:
           state.status === 'connected' && !state.ticker
             ? 'connecting'
             : state.status,
+        candles: state.candles,
+        ticker: state.ticker,
+        error: state.error,
       }
     : {
         status: 'connecting',

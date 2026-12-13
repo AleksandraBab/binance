@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ConnectionStatus, Trade } from '@crypto-workspace/shared-types';
-import { parseTradeMessage } from './parse-trade-message';
-import { createUpdateWatchdog } from './update-watchdog';
+import { parseTradeMessage } from '../parsers/parse-trade-message';
+import { createUpdateWatchdog } from '../utils/update-watchdog';
 
 const STREAM_BASE_URL = 'wss://stream.binance.com:443/ws';
 const CONNECTION_TIMEOUT_MS = 10_000;
@@ -71,14 +71,6 @@ export function useBinanceConnection(
       }
     }
 
-    setConnection({
-      key,
-      status: 'connecting',
-      trades: [],
-      error: null,
-      warning: null,
-    });
-
     function warnAboutMissingTrades() {
       warning = 'Some trades may be missing; the feed does not backfill gaps.';
       setConnection((current) =>
@@ -130,6 +122,8 @@ export function useBinanceConnection(
 
     function connect() {
       if (disposed) return;
+      clearTimeout(connectionTimer);
+      clearTimeout(stableTimer);
       updateStatus('connecting');
 
       try {
@@ -146,6 +140,7 @@ export function useBinanceConnection(
       let failed = false;
 
       connectionTimer = setTimeout(() => {
+        if (disposed || currentSocket !== socket) return;
         failed = true;
         console.error(`Binance WebSocket connection timed out for ${pair}`);
         errorMessage = 'Trade connection timed out.';
@@ -157,8 +152,10 @@ export function useBinanceConnection(
         if (disposed || currentSocket !== socket) return;
         clearTimeout(connectionTimer);
         errorMessage = null;
+        warning = null;
         updateStatus('connected');
         watchdog.reset();
+        clearTimeout(stableTimer);
         stableTimer = setTimeout(() => {
           retryCount = 0;
         }, STABLE_CONNECTION_MS);
@@ -220,11 +217,10 @@ export function useBinanceConnection(
 
       currentSocket.onclose = (event) => {
         clearConnectionTimers();
-        if (disposed) return;
+        if (disposed || currentSocket !== socket) return;
         if (pendingTrades.length > 0) {
           clearTimeout(batchTimer);
-          batchTimer = undefined;
-          pendingTrades = [];
+          flushTrades();
         }
         warnAboutMissingTrades();
         if (!failed && !errorMessage) {
